@@ -1,0 +1,5 @@
+# Large model weights and data: keep on disk, out of git
+motion-diffusion-model/pretrained_models/
+motion-diffusion-model/dataset/HumanML3D/
+*.pt
+*.zip
