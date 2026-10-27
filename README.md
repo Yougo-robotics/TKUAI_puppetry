@@ -2,7 +2,19 @@
 
 This project makes a two-arm Dynamixel robot act out a text prompt, for example *"the person claps his hands strongly"*.
 
-It is built on [Motion Diffusion Model (MDM)](https://github.com/guytevet/motion-diffusion-model) by Guy Tevet et al. MDM generates a human motion from the text. The code in `sample/` then retargets the hand trajectories onto the robot arms in real time.
+It is built on [Motion Diffusion Model (MDM)](https://github.com/guytevet/motion-diffusion-model) by Guy Tevet et al. MDM generates a human motion from the text. The code in `motion-diffusion-model/sample/` then retargets the hand trajectories onto the robot arms in real time.
+
+## Repository layout
+
+```
+TKUAI_puppetry/
+└── motion-diffusion-model/     MDM clone + robot code
+    ├── sample/                 ← robot code lives here (main.py, robotV2.py, ...)
+    ├── pretrained_models/      MDM checkpoints (not in git)
+    ├── dataset/HumanML3D/      normalization stats + splits (not in git)
+    ├── body_models/ glove/ t2m/  (not in git)
+    └── ...                     upstream MDM code
+```
 
 ## Architecture
 
@@ -35,7 +47,7 @@ The retargeting matches end-effectors only. The robot follows the human's hand p
 
 ## Files
 
-Files added on top of upstream MDM:
+Files added on top of upstream MDM (paths relative to `motion-diffusion-model/`):
 
 | File | Purpose |
 |---|---|
@@ -54,11 +66,11 @@ Files added on top of upstream MDM:
 - USB adapter on `/dev/ttyUSB0`, **1 000 000 baud**
 - Zero position is 2048 ticks. Per-joint sign flips and offsets are in `Motor.control_arms`.
 
-If the motors don't respond, run `python sample/dynamixel_tests.py` to find their IDs and baud rate.
+If the motors don't respond, run `python sample/dynamixel_tests.py` from `motion-diffusion-model/` to find their IDs and baud rate.
 
 ## Models and data
 
-Everything except DistilBERT is in this folder:
+Everything except DistilBERT is in `motion-diffusion-model/`. The large files are excluded by `.gitignore`, so copy them over by hand when moving the project to another machine:
 
 | Path | Used for |
 |---|---|
@@ -81,10 +93,10 @@ sudo usermod -aG dialout $USER   # serial port access (log out/in afterwards)
 
 ## Running
 
-Run from the repository root, because the data paths are relative to it:
+Run from inside `motion-diffusion-model/`, because the data paths are relative to it:
 
 ```bash
-cd motion-diffusion-model
+cd "/media/jaesik/New Volume/TKUAI_puppetry/motion-diffusion-model"
 python -m sample.main
 ```
 
@@ -98,8 +110,8 @@ To change what the robot does, edit `texts_` in `sample/main.py`. Note that `mot
 ## Safety notes
 
 - Software clamping to the motors' position limits is **disabled** in `Motor.map_degrees_to_ticks`. The commented-out line re-enables it. Only the Cartesian box and sphere limits in `robotV2.py` protect the robot.
-- If the script crashes mid-run, torque stays on. Run `python -c "from sample.motor_control import Motor; m=Motor(); m.open_dynamixel_port(); m.turn_off()"` from the repo root, or power-cycle the motors.
+- If the script crashes mid-run, torque stays on. Run `python -c "from sample.motor_control import Motor; m=Motor(); m.open_dynamixel_port(); m.turn_off()"` from `motion-diffusion-model/`, or power-cycle the motors.
 
 ## Credits
 
-Motion generation: [guytevet/motion-diffusion-model](https://github.com/guytevet/motion-diffusion-model) (MIT, see `LICENSE`). Their README is no longer in this folder. See the GitHub page for the original instructions, data downloads and citation.
+Motion generation: [guytevet/motion-diffusion-model](https://github.com/guytevet/motion-diffusion-model) (MIT, see `motion-diffusion-model/LICENSE`). Their README is not included here. See the GitHub page for the original instructions, data downloads and citation.
